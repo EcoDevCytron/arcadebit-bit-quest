@@ -11,7 +11,7 @@ namespace ui {
     export const BIG = image.scaledFont(image.font8, 2)
     export const CHARS = 25                   // characters per text line inside a panel
 
-    export const PIC_BOARD = 1      // the little computer
+    export const PIC_BOARD = 1      // the computer's LEDs and buttons
     export const PIC_BUTTONS = 2    // ... with its buttons blinking
     export const PIC_LEDS = 3       // ... with its LEDs blinking
     export const PIC_XY = 4         // the LED grid with x and y
@@ -204,25 +204,29 @@ namespace ui {
     }
 
     // ---------- lesson pictures (drawn in the 52 px under the header) ----------
-    /** a little computer board, 72x52: LEDs, buttons A and B, a chip and pins */
+    /**
+     * the computer's LEDs and buttons, 72x52: a 5x5 LED panel with button A on its
+     * left and button B on its right. Only these parts, never the whole board.
+     */
     export function board(c: Image, x: number, y: number, highlight: number) {
-        panel(c, x, y, 72, 52, art.DBLUE)
-        frame(c, x, y, 72, 52, art.SKY)
-        ledGrid(c, x + 23, y + 6, art.LED_SMILE, 3, 6, art.RED, art.PANEL)
-        c.print("A", x + 6, y + 8, art.WHITE, F)
-        c.print("B", x + 61, y + 8, art.WHITE, F)
-        c.fillCircle(x + 9, y + 26, 5, art.LIGHT)
-        c.fillCircle(x + 9, y + 26, 3, art.BLACK)
-        c.fillCircle(x + 63, y + 26, 5, art.LIGHT)
-        c.fillCircle(x + 63, y + 26, 3, art.BLACK)
-        c.fillRect(x + 29, y + 36, 14, 6, art.BLACK)
-        for (let p = 0; p < 16; p++) c.fillRect(x + 5 + p * 4, y + 45, 2, 5, art.YELLOW)
+        // the LED panel
+        panel(c, x + 18, y + 4, 37, 37, art.BLACK)
+        frame(c, x + 18, y + 4, 37, 37, art.GREY)
+        ledGrid(c, x + 23, y + 9, art.LED_SMILE, 3, 6, art.RED, art.PANEL)
+        // two push buttons, each on its own
+        const bx = [x - 4, x + 76]
+        const names = ["A", "B"]
+        for (let i = 0; i < 2; i++) {
+            panel(c, bx[i] - 8, y + 14, 17, 17, art.GREY)
+            c.fillCircle(bx[i], y + 22, 5, art.LIGHT)
+            c.fillCircle(bx[i], y + 22, 3, art.BLACK)
+            c.print(names[i], bx[i] - 2, y + 35, art.WHITE, F)
+        }
         if (highlight > 0 && blinkOn()) {
             if (highlight == PIC_BUTTONS) {
-                c.drawCircle(x + 9, y + 26, 8, art.YELLOW)
-                c.drawCircle(x + 63, y + 26, 8, art.YELLOW)
+                for (let i = 0; i < 2; i++) frame(c, bx[i] - 10, y + 12, 21, 21, art.YELLOW)
             } else if (highlight == PIC_LEDS) {
-                frame(c, x + 20, y + 3, 33, 33, art.YELLOW)
+                frame(c, x + 16, y + 2, 41, 41, art.YELLOW)
             }
         }
     }

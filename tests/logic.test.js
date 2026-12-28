@@ -1,7 +1,7 @@
 // BIT:QUEST logic tests: run the game's TypeScript in Node with small fakes.
 // Usage: node tests/logic.test.js <game dir> <path to pxt-core/built/web/typescript.js>
 // Checks: word wrap, save packing, unlock rules, level table, every text fits
-// on screen in English and Bahasa Melayu, activities draw inside the screen,
+// on screen in English and Bahasa Malaysia, activities draw inside the screen,
 // survive random button mashing, and give 3 stars to a perfect player.
 const fs = require("fs"), path = require("path"), vm = require("vm")
 const root = process.argv[2] || "."
