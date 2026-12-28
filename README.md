@@ -3,12 +3,12 @@
 A single-player adventure for ages 8-10 on the **Cytron ARCADE:BIT** (MakeCode Arcade).
 Bitty the robot guides the player through 7 worlds and 32 levels. Each world teaches one part of
 the little computer inside, using the real hardware: buttons, LEDs, speaker, accelerometer,
-magnetometer, radio, and finally code. English and Bahasa Melayu. About 1.5-2 hours of play.
+magnetometer, radio, and finally code. English and Bahasa Malaysia. About 1.5-2 hours of play.
 
 **Status: all 7 worlds (32 levels) are playable**, tested in the simulator and by the logic tests.
 Worlds 2-7 have not been played on a real ARCADE:BIT yet (see Tests).
 
-| Home | Bahasa Melayu | Players | Pick a robot |
+| Home | Bahasa Malaysia | Players | Pick a robot |
 |---|---|---|---|
 | ![](docs/screenshots/01_home.png) | ![](docs/screenshots/02_home_bm.png) | ![](docs/screenshots/03_slots.png) | ![](docs/screenshots/04_avatar.png) |
 | **Worlds** | **Levels** | **Lesson** | **Activity** |
@@ -37,7 +37,7 @@ Worlds 2-7 have not been played on a real ARCADE:BIT yet (see Tests).
 
 ## Playing
 
-* **Home:** Play, or switch the language (English / Bahasa Melayu).
+* **Home:** Play, or switch the language (English / Bahasa Malaysia).
 * **Players:** 3 save slots. A new player picks a robot colour. MENU deletes a player (with a confirmation).
 * **Worlds and levels:** finishing a level (1-3 stars) opens the next one.
 * **Each level:** a short lesson with Bitty, the activity, then a quiz.
@@ -87,7 +87,7 @@ Tuned for ages 8-10, one notch easier than milestone 1: fewer rounds per level, 
 * MakeCode Arcade TypeScript with the template's `hw/arcadebit` package, unchanged and checksum-checked.
 * Drawing uses one persistent 160x128 canvas, redrawn only when something changes.
 * The bottom 8 px hold the controls help line; it only shows on the ARCADE:BIT, not in the simulator.
-* Every sentence is `txt.T("English", "Bahasa Melayu")`, so both languages stay side by side.
+* Every sentence is `txt.T("English", "Bahasa Malaysia")`, so both languages stay side by side.
 * Build: `npm run build` (needs `node_modules` linked to `~/arcadebit-toolchain`, see the skill's `toolchain.md`).
   GitHub Actions builds and tests every push too.
 * Logo: `tools/.venv/bin/python tools/make_logo.py 140` (needs a venv with Pillow).
@@ -104,7 +104,7 @@ Tuned for ages 8-10, one notch easier than milestone 1: fewer rounds per level, 
 | Worlds 2-7 in the simulator: every lesson, activity and a few moves, 93 screenshots checked by eye | `node tests/sim-tour.js`, then the skill's `simrun.js` with `tests/sim-tour.json` | Pass, no errors |
 | Hardware build | `npm run build` (cloud C++ cache) | Pass, about 36 KB flash free |
 | Played on a real ARCADE:BIT (LEDs, sound, buttons, tilt, compass, radio) | | **Not tested yet** |
-| Bahasa Melayu wording checked by a native speaker | | **Not yet** |
+| Bahasa Malaysia wording checked by a native speaker | | **Not yet** |
 
 ## Trademarks
 

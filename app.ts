@@ -391,7 +391,7 @@ namespace app {
         c.print(":QUEST", 62, 51, art.WHITE, ui.BIG)
         ui.center(c, txt.T("Learn how computers work!", "Jom belajar komputer!"), 69, art.SKY)
         menuItem(c, txt.T("Play", "Main"), 82, sel == 0)
-        menuItem(c, txt.T("Language: English", "Bahasa: Melayu"), 95, sel == 1)
+        menuItem(c, txt.T("Language: English", "Bahasa Malaysia"), 95, sel == 1)
         ui.tinyCenter(c, "\u00A9 2026 Cytron Technologies Sdn Bhd.", 107, art.LIGHT)
         ui.tinyCenter(c, "All rights reserved.", 114, art.LIGHT)
         ui.tiny(c, "V" + VERSION, 141, 114, art.GREY)
