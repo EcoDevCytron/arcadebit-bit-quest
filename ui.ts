@@ -71,10 +71,28 @@ namespace ui {
         c.drawLine(x + w - 1, y + 1, x + w - 1, y + h - 2, col)
     }
 
-    export function header(c: Image, title: string, right: string) {
+    /** the top bar; with a level, a small badge in front shows its world (chapter) number */
+    export function header(c: Image, title: string, right: string, level = -1) {
         c.fillRect(0, 0, 160, 12, art.PANEL)
-        c.print(title, 3, 2, art.WHITE, F)
+        let x = 3
+        if (level >= 0) {
+            const w = levels.worldOf(level)
+            worldBadge(c, w, 2, 1)
+            x = 15
+        }
+        c.print(title, x, 2, art.WHITE, F)
         if (right.length > 0) c.print(right, 157 - right.length * 6, 2, art.YELLOW, F)
+    }
+
+    /** the world's colour square with its number, as on the worlds screen (10x10) */
+    export function worldBadge(c: Image, w: number, x: number, y: number) {
+        panel(c, x, y, 10, 10, art.WORLD_COLOURS[w])
+        c.print("" + (w + 1), x + 3, y + 1, w == 6 ? art.BLACK : art.WHITE, F)
+    }
+
+    /** "World 2: LED City" */
+    export function worldLabel(w: number): string {
+        return txt.T("World ", "Dunia ") + (w + 1) + ": " + levels.worldName(w)
     }
 
     /** controls reminder on the bottom line (only visible on the ARCADE:BIT screen) */

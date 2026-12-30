@@ -61,12 +61,12 @@ ctx.Math.idiv = (a, b) => (a / b) | 0
 ctx.Math.randomRange = (a, b) => a + Math.floor(Math.random() * (b - a + 1))
 vm.createContext(ctx)
 
-const FILES = ["leds.ts", "art.ts", "txt.ts", "save.ts", "levels.ts", "ui.ts", "act.ts", "act_buttons.ts",
+const FILES = ["leds.ts", "art.ts", "txt.ts", "save.ts", "levels.ts", "ui.ts", "act.ts", "mbit.ts", "act_buttons.ts",
     "motion.ts", "act_leds.ts", "act_sound.ts", "act_tilt.ts", "act_compass.ts", "act_radio.ts", "act_code.ts"]
 for (const f of FILES)
     vm.runInContext(ts.transpile(fs.readFileSync(path.join(root, f), "utf8"), { target: ts.ScriptTarget.ES2017 }), ctx, { filename: f })
 const run = s => vm.runInContext(s, ctx)
-const { txt, save, levels, act, ui, motion, art } = ctx
+const { txt, save, levels, act, ui, motion, art, mbit } = ctx
 motion.init()
 const LANGS = [["EN", 0], ["MS", 1]]
 
@@ -247,6 +247,37 @@ for (const [ln, code] of LANGS) {
     for (let i = 0; i < 20; i++) settingsStoreDelete("bq_m")
 }
 
+// ---------- chapter label and micro:bit buttons ----------
+for (const [ln, code] of LANGS) {
+    txt.lang = code
+    for (let w = 0; w < levels.NWORLDS; w++) {
+        const s = ui.worldLabel(w)
+        check(s.length * 6 <= 144, `${ln} chapter label fits the MENU panel: "${s}"`)
+    }
+}
+{
+    check(mbit.real === false, "no micro:bit pins in the simulator / tests: console A/B stand in")
+    for (let L = 0; L < levels.N; L++) {
+        const a = run("act").make(L)
+        a.start()
+        const world1 = levels.worldOf(L) == 0
+        check(a.mbitButtons() == world1, `level ${L + 1}: micro:bit A/B ${world1 ? "used" : "not used"} at the start`)
+        if (world1) check(a.mbitHint().length > 0, `level ${L + 1}: tells the player to use the micro:bit buttons`)
+    }
+    // Code Lab "When This Happens": only while trying out a WHEN A / WHEN B program
+    const a = run("act").make(27)
+    a.start()
+    for (let r = 0; r < a.set().length; r++) {
+        a.round = r; a.next()
+        check(!a.mbitButtons(), `code event ${r}: console buttons while editing`)
+        a.state = 2
+        check(a.mbitButtons() == (a.pz[1] <= 1), `code event ${r}: micro:bit button only for WHEN A/B`)
+    }
+    pressA = true
+    check(mbit.isPressed(act.BTN_A) && !mbit.isPressed(act.BTN_B), "mbit.isPressed falls back to the console in the simulator")
+    pressA = false
+}
+
 // ---------- activities: drawing, mashing, perfect play ----------
 function advance(a, ms) {
     for (let t = 0; t < ms; t += 20) { now += 20; a.update(now, 20) }
@@ -256,6 +287,11 @@ function drawCheck(a, label) {
     a.draw(new FakeImage(160, 128))
     const help = a.controls()
     if (ui.tinyWidth(help) > 160) check(false, `${label}: help line too long: "${help}"`)
+    // header: world badge (15 px), level name, a gap, the progress on the right
+    const title = levels.name(a.level), prog = a.progress()
+    if (15 + title.length * 6 + 4 > 157 - prog.length * 6) check(false, `${label}: header too long: "${title}" + "${prog}"`)
+    const hint = a.mbitHint()
+    if (hint.length * 6 > 156) check(false, `${label}: micro:bit hint too long: "${hint}"`)
     if (printed.length) check(false, `${label}: text off screen: ${printed.slice(0, 3).join("; ")}`)
 }
 const B = { A: 1, B: 2, UP: 3, DOWN: 4, LEFT: 5, RIGHT: 6 }

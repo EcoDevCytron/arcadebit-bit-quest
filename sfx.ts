@@ -44,6 +44,34 @@ namespace sfx {
     export function hiss() { bg(fx(WaveShape.Noise, 3000, 2500, 60, 30, 500)) }
     /** a short radio blip */
     export function blip() { bg(fx(WaveShape.Sine, 1800, 2200, 90, 0, 40)) }
+    // ---------- volume and screen brightness (the white MENU button) ----------
+    // Kept in the same settings keys as MakeCode's own system menu
+    // ("#volume" 0-255, "#brightness" 0-100), so they survive power off.
+    export let volume = 5          // 0..10
+    export let bright = 10         // 1..10
+
+    export function initLevels() {
+        if (settings.exists("#volume")) volume = Math.clamp(0, 10, Math.round(settings.readNumber("#volume") / 25))
+        else volume = Math.clamp(0, 10, Math.round(music.volume() / 25))
+        if (settings.exists("#brightness")) bright = Math.clamp(1, 10, Math.round(settings.readNumber("#brightness") / 10))
+        else bright = 10
+        music.setVolume(volume * 25)
+        screen.setBrightness(bright * 10)
+    }
+
+    export function setVolume(v: number) {
+        volume = Math.clamp(0, 10, v)
+        music.setVolume(volume * 25)
+        settings.writeNumber("#volume", volume * 25)
+        tick()
+    }
+
+    export function setBright(v: number) {
+        bright = Math.clamp(1, 10, v)
+        screen.setBrightness(bright * 10)
+        settings.writeNumber("#brightness", bright * 10)
+    }
+
     export function win() { tune([523, 659, 784, 0, 1047], 90, WaveShape.Square) }
     export function fanfare() { tune([523, 523, 784, 0, 659, 784, 1047], 110, WaveShape.Square) }
 }

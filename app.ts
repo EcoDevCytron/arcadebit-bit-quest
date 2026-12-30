@@ -2,7 +2,10 @@
 //  Screens and flow:
 //  HOME -> SLOTS (3 players) -> [AVATAR for a new player] -> WORLDS
 //  -> LEVELS -> LESSON -> ACTIVITY -> QUIZ -> RESULT -> next level
-//  MENU pauses a level; on the worlds screen it opens teacher mode.
+//  MENU (the white button) opens a small panel everywhere: volume and
+//  brightness, plus Continue / Start again / Back to map in a level,
+//  Delete player on the players screen, Teacher mode on the worlds screen.
+//  The game is paused while it is open.
 //  Drawing: one persistent 160x128 canvas, redrawn only when
 //  `dirty` (or the activity's dirty flag) is set.
 // ============================================================
@@ -17,7 +20,7 @@ namespace app {
     const M_ACT = 6
     const M_QUIZ = 7
     const M_RESULT = 8
-    const M_PAUSE = 9
+    const M_PANEL = 9
     const M_CONFIRM = 10
 
     const C_ERASE = 1
@@ -46,7 +49,18 @@ namespace app {
     let quizDone = false
     let resultStars = 0
     let resultBest = false
-    let pauseSel = 0
+    // the MENU panel
+    const I_CONTINUE = 0
+    const I_VOLUME = 1
+    const I_BRIGHT = 2
+    const I_RESTART = 3
+    const I_MAP = 4
+    const I_DELETE = 5
+    const I_TEACHER = 6
+    const I_CLOSE = 7
+    let panelItems: number[] = []
+    let panelSel = 0
+    let panelBack = M_HOME     // the screen under the panel
     let confirmWhat = 0
     let confirmSel = 0
     let confirmBack = M_HOME
@@ -57,6 +71,7 @@ namespace app {
     export function init() {
         canvas = image.create(160, 128)
         save.loadLang()
+        sfx.initLevels()
         lastT = game.runtime()
         scene.setBackgroundColor(art.BG)
         scene.createRenderable(0, function (t: Image, cam: scene.Camera) { draw(t) })
@@ -64,15 +79,17 @@ namespace app {
         const route = function (btn: controller.Button, code: number) {
             btn.onEvent(ControllerButtonEvent.Pressed, function () { onButton(code) })
         }
-        route(controller.A, act.BTN_A)
-        route(controller.B, act.BTN_B)
+        // Released events never fire on the real ARCADE:BIT: A/B releases are found
+        // by polling isPressed() in update() (see pollReleases)
+        controller.A.onEvent(ControllerButtonEvent.Pressed, function () { heldA = true; onButton(act.BTN_A) })
+        controller.B.onEvent(ControllerButtonEvent.Pressed, function () { heldB = true; onButton(act.BTN_B) })
         route(controller.up, act.BTN_UP)
         route(controller.down, act.BTN_DOWN)
         route(controller.left, act.BTN_LEFT)
         route(controller.right, act.BTN_RIGHT)
-        controller.A.onEvent(ControllerButtonEvent.Released, function () { onButton(act.BTN_A_UP) })
-        controller.B.onEvent(ControllerButtonEvent.Released, function () { onButton(act.BTN_B_UP) })
+        // our own MENU handler replaces MakeCode's system menu
         controller.menu.onEvent(ControllerButtonEvent.Pressed, onMenu)
+        mbit.init(onMbit)
         setMode(M_HOME)
     }
 
@@ -111,7 +128,15 @@ namespace app {
     // ============================================================
     function onButton(b: number) {
         if (mode == M_ACT) {
-            if (activity != null && !activity.done) activity.button(b)
+            if (activity == null || activity.done) return
+            const ab = b == act.BTN_A || b == act.BTN_B || b == act.BTN_A_UP || b == act.BTN_B_UP
+            if (ab && mbit.real && activity.mbitButtons()) {
+                // this lesson is about the micro:bit's own buttons
+                if (b == act.BTN_A || b == act.BTN_B)
+                    toast(txt.T("Use the A and B on the micro:bit!", "Guna A dan B pada micro:bit!"))
+                return
+            }
+            activity.button(b)
             return
         }
         if (b == act.BTN_A_UP || b == act.BTN_B_UP) return
@@ -233,16 +258,8 @@ namespace app {
                     setMode(M_WORLDS)
                 }
             } else if (B) { sfx.back(); setMode(M_LEVELS) }
-        } else if (mode == M_PAUSE) {
-            if (up) { pauseSel = (pauseSel + 2) % 3; sfx.move(); dirty = true }
-            else if (down) { pauseSel = (pauseSel + 1) % 3; sfx.move(); dirty = true }
-            else if (B) { mode = M_ACT; dirty = true; activity.dirty = true }
-            else if (A) {
-                sfx.select()
-                if (pauseSel == 0) { mode = M_ACT; dirty = true; activity.dirty = true }
-                else if (pauseSel == 1) startActivity()
-                else setMode(M_LEVELS)
-            }
+        } else if (mode == M_PANEL) {
+            panelKey(b)
         } else if (mode == M_CONFIRM) {
             if (left || right || up || down) { confirmSel = 1 - confirmSel; sfx.move(); dirty = true }
             else if (B) { sfx.back(); setMode(confirmBack) }
@@ -262,27 +279,73 @@ namespace app {
         }
     }
 
+    /** the micro:bit's own A/B: only used by activities that teach buttons */
+    function onMbit(b: number) {
+        if (mode == M_ACT && activity != null && !activity.done && activity.mbitButtons()) activity.button(b)
+    }
+
+    // ============================================================
+    //  The MENU panel
+    // ============================================================
     function onMenu() {
+        if (mode == M_PANEL) closePanel()
+        else if (mode != M_CONFIRM) openPanel()
+    }
+
+    function openPanel() {
+        panelBack = mode
+        panelItems = []
         if (mode == M_ACT) {
-            pauseSel = 0
-            mode = M_PAUSE
-            sfx.select()
-            dirty = true
-        } else if (mode == M_PAUSE) {
-            mode = M_ACT
-            dirty = true
-            activity.dirty = true
-        } else if (mode == M_SLOTS && save.used(sel)) {
-            confirmWhat = C_ERASE
-            confirmSel = 0
-            confirmBack = M_SLOTS
-            setMode(M_CONFIRM)
-        } else if (mode == M_WORLDS && !save.allOpen) {
-            confirmWhat = C_UNLOCK
-            confirmSel = 0
-            confirmBack = M_WORLDS
-            setMode(M_CONFIRM)
+            panelItems = [I_CONTINUE, I_VOLUME, I_BRIGHT, I_RESTART, I_MAP]
+        } else {
+            panelItems = [I_VOLUME, I_BRIGHT]
+            if (mode == M_SLOTS && save.used(sel)) panelItems.push(I_DELETE)
+            if (mode == M_WORLDS && !save.allOpen) panelItems.push(I_TEACHER)
+            panelItems.push(I_CLOSE)
         }
+        panelSel = 0
+        mode = M_PANEL
+        sfx.select()
+        dirty = true
+    }
+
+    function closePanel() {
+        mode = panelBack
+        dirty = true
+        if (mode == M_ACT && activity != null) activity.dirty = true
+    }
+
+    function askConfirm(what: number, back: number) {
+        confirmWhat = what
+        confirmSel = 0
+        confirmBack = back
+        setMode(M_CONFIRM)
+    }
+
+    function panelKey(b: number) {
+        const n = panelItems.length
+        const it = panelItems[panelSel]
+        if (b == act.BTN_UP) { panelSel = (panelSel + n - 1) % n; sfx.move() }
+        else if (b == act.BTN_DOWN) { panelSel = (panelSel + 1) % n; sfx.move() }
+        else if (b == act.BTN_LEFT || b == act.BTN_RIGHT) {
+            const d = b == act.BTN_RIGHT ? 1 : -1
+            if (it == I_VOLUME) sfx.setVolume(sfx.volume + d)
+            else if (it == I_BRIGHT) { sfx.setBright(sfx.bright + d); sfx.move() }
+        } else if (b == act.BTN_B) { sfx.back(); closePanel(); return }
+        else if (b == act.BTN_A) {
+            if (it == I_VOLUME) sfx.setVolume(sfx.volume >= 10 ? 0 : sfx.volume + 1)
+            else if (it == I_BRIGHT) { sfx.setBright(sfx.bright >= 10 ? 1 : sfx.bright + 1); sfx.move() }
+            else {
+                sfx.select()
+                if (it == I_CONTINUE || it == I_CLOSE) closePanel()
+                else if (it == I_RESTART) startActivity()
+                else if (it == I_MAP) setMode(M_LEVELS)
+                else if (it == I_DELETE) askConfirm(C_ERASE, M_SLOTS)
+                else if (it == I_TEACHER) askConfirm(C_UNLOCK, M_WORLDS)
+                return
+            }
+        } else return
+        dirty = true
     }
 
     // ============================================================
@@ -327,10 +390,21 @@ namespace app {
     // ============================================================
     //  Update
     // ============================================================
+    // console A/B held since their Pressed event (for release detection)
+    let heldA = false
+    let heldB = false
+
+    /** a console A/B release = it was pressed and isPressed() is now false */
+    function pollReleases() {
+        if (heldA && !controller.A.isPressed()) { heldA = false; onButton(act.BTN_A_UP) }
+        if (heldB && !controller.B.isPressed()) { heldB = false; onButton(act.BTN_B_UP) }
+    }
+
     function update() {
         const now = game.runtime()
         const dt = Math.min(100, now - lastT)
         lastT = now
+        pollReleases()
         leds.update()
         if (mode == M_ACT && activity != null) {
             activity.update(now, dt)
@@ -356,23 +430,29 @@ namespace app {
         if (dirty || actDirty) {
             dirty = false
             const c = canvas
-            if (mode == M_HOME) drawHome(c)
-            else if (mode == M_SLOTS) drawSlots(c)
-            else if (mode == M_AVATAR) drawAvatar(c)
-            else if (mode == M_WORLDS) drawWorlds(c)
-            else if (mode == M_LEVELS) drawLevels(c)
-            else if (mode == M_LESSON) drawLesson(c)
-            else if (mode == M_ACT) { activity.dirty = false; activity.draw(c) }
-            else if (mode == M_QUIZ) drawQuiz(c)
-            else if (mode == M_RESULT) drawResult(c)
-            else if (mode == M_PAUSE) drawPause(c)
-            else if (mode == M_CONFIRM) drawConfirm(c)
+            if (mode == M_PANEL) {
+                drawScreen(c, panelBack)
+                drawPanel(c)
+            } else drawScreen(c, mode)
             if (toastText.length > 0) {
                 ui.panel(c, 6, 98, 148, 20, art.ORANGE)
                 ui.paraCenter(c, toastText, toastText.length > 24 ? 99 : 104, 24, art.WHITE, 9)
             }
         }
         t.drawImage(canvas, 0, 0)
+    }
+
+    function drawScreen(c: Image, m: number) {
+        if (m == M_HOME) drawHome(c)
+        else if (m == M_SLOTS) drawSlots(c)
+        else if (m == M_AVATAR) drawAvatar(c)
+        else if (m == M_WORLDS) drawWorlds(c)
+        else if (m == M_LEVELS) drawLevels(c)
+        else if (m == M_LESSON) drawLesson(c)
+        else if (m == M_ACT) { activity.dirty = false; activity.draw(c) }
+        else if (m == M_QUIZ) drawQuiz(c)
+        else if (m == M_RESULT) drawResult(c)
+        else if (m == M_CONFIRM) drawConfirm(c)
     }
 
     function menuItem(c: Image, s: string, y: number, on: boolean) {
@@ -416,7 +496,7 @@ namespace app {
                 ui.print(c, txt.T("+ New player", "+ Pemain baru"), 36, y + 11, on ? art.WHITE : art.LIGHT)
             }
         }
-        ui.help(c, txt.T("A: PLAY  B: BACK  MENU: DELETE", "A: MAIN  B: KEMBALI  MENU: PADAM"))
+        ui.help(c, txt.T("A: PLAY  B: BACK  MENU: DELETE, SOUND", "A: MAIN  B: KEMBALI  MENU: PADAM, BUNYI"))
     }
 
     function drawAvatar(c: Image) {
@@ -450,7 +530,7 @@ namespace app {
                 ui.print(c, s, 156 - s.length * 6, y + 3, art.YELLOW)
             } else c.drawTransparentImage(art.LOCK, 148, y + 3)
         }
-        ui.help(c, txt.T("A: OPEN  B: PLAYERS  MENU: TEACHER", "A: BUKA  B: PEMAIN  MENU: GURU"))
+        ui.help(c, txt.T("A: OPEN  B: BACK  MENU: TEACHER, SOUND", "A: BUKA  B: PEMAIN  MENU: GURU, BUNYI"))
     }
 
     function drawLevels(c: Image) {
@@ -483,7 +563,7 @@ namespace app {
 
     function drawLesson(c: Image) {
         c.fill(art.BG)
-        ui.header(c, levels.name(level), (page + 1) + "/" + pages.length)
+        ui.header(c, levels.name(level), (page + 1) + "/" + pages.length, level)
         let s = pages[page]
         let pic = 0
         if (s.charAt(0) == "@") {
@@ -508,7 +588,7 @@ namespace app {
         if (quizDone) {
             c.fillRect(0, 0, 160, 12, art.GREEN)
             ui.print(c, txt.T("Correct! Well done!", "Betul! Bagus!"), 3, 2, art.WHITE)
-        } else ui.header(c, txt.T("Quiz", "Kuiz"), "?")
+        } else ui.header(c, txt.T("Quiz", "Kuiz"), "?", level)
         ui.para(c, quizQ[0], 5, 16, 25, art.WHITE, 10)
         for (let i = 0; i < 3; i++) {
             const y = 58 + i * 20
@@ -525,7 +605,7 @@ namespace app {
 
     function drawResult(c: Image) {
         c.fill(art.BG)
-        ui.header(c, levels.name(level), "")
+        ui.header(c, levels.name(level), "", level)
         ui.centerBig(c, txt.T("WELL DONE!", "SYABAS!"), 18, art.YELLOW)
         ui.bigStars(c, 40, resultStars)
         if (resultBest) ui.center(c, txt.T("New best!", "Rekod baru!"), 74, art.GREEN)
@@ -539,15 +619,50 @@ namespace app {
         ui.help(c, txt.T("A: NEXT  B: LEVELS", "A: SETERUSNYA  B: TAHAP"))
     }
 
-    function drawPause(c: Image) {
-        activity.draw(c)
-        ui.panel(c, 20, 24, 120, 76, art.PANEL)
-        ui.frame(c, 20, 24, 120, 76, art.WHITE)
-        ui.center(c, txt.T("Paused", "Rehat"), 30, art.YELLOW)
-        menuItem(c, txt.T("Continue", "Teruskan"), 48, pauseSel == 0)
-        menuItem(c, txt.T("Start again", "Mula semula"), 64, pauseSel == 1)
-        menuItem(c, txt.T("Back to map", "Kembali ke peta"), 80, pauseSel == 2)
-        ui.help(c, txt.T("A: OK  B/MENU: CONTINUE", "A: OK  B/MENU: TERUSKAN"))
+    function itemLabel(it: number): string {
+        if (it == I_CONTINUE) return txt.T("Continue", "Teruskan")
+        if (it == I_VOLUME) return txt.T("Volume", "Kelantangan")
+        if (it == I_BRIGHT) return txt.T("Brightness", "Kecerahan")
+        if (it == I_RESTART) return txt.T("Start again", "Mula semula")
+        if (it == I_MAP) return txt.T("Back to map", "Kembali ke peta")
+        if (it == I_DELETE) return txt.T("Delete Player ", "Padam Pemain ") + (sel + 1)
+        if (it == I_TEACHER) return txt.T("Teacher mode", "Mod guru")
+        return txt.T("Close", "Tutup")
+    }
+
+    /** the MENU panel, drawn over the screen it was opened from (everything fits above y = 120) */
+    function drawPanel(c: Image) {
+        const inLevel = panelBack == M_LESSON || panelBack == M_ACT || panelBack == M_QUIZ || panelBack == M_RESULT
+        const n = panelItems.length
+        const x = 6
+        const w = 148
+        const top = (inLevel ? 26 : 16)
+        const h = top + n * 13 + 12
+        const y = Math.max(2, 60 - (h >> 1))
+        ui.panel(c, x, y, w, h, art.PANEL)
+        ui.frame(c, x, y, w, h, art.WHITE)
+        ui.center(c, panelBack == M_ACT ? txt.T("Paused", "Rehat") : txt.T("Settings", "Tetapan"), y + 4, art.YELLOW)
+        if (inLevel) {
+            // the chapter we are in, e.g. "World 1: Button Town"
+            ui.center(c, ui.worldLabel(levels.worldOf(level)), y + 14, art.SKY)
+        }
+        for (let i = 0; i < n; i++) {
+            const it = panelItems[i]
+            const yy = y + top + i * 13
+            const on = i == panelSel
+            if (on) {
+                ui.panel(c, x + 3, yy - 2, w - 6, 12, art.BLUE)
+                ui.print(c, ">", x + 6, yy, art.YELLOW)
+            }
+            ui.print(c, itemLabel(it), x + 14, yy, on ? art.WHITE : art.LIGHT)
+            if (it == I_VOLUME || it == I_BRIGHT) {
+                const v = it == I_VOLUME ? sfx.volume : sfx.bright
+                for (let k = 0; k < 10; k++)
+                    c.fillRect(x + w - 47 + k * 4, yy + 7 - Math.idiv(k, 2), 3, 2 + Math.idiv(k, 2), k < v ? art.YELLOW : art.GREY)
+            }
+        }
+        ui.tinyCenter(c, txt.T("LEFT/RIGHT: CHANGE   B/MENU: CLOSE", "KIRI/KANAN: UBAH   B/MENU: TUTUP"), y + h - 8, art.LIGHT)
+        ui.help(c, txt.T("UP/DOWN: CHOOSE  A: OK  B: CLOSE", "ATAS/BAWAH: PILIH  A: OK  B: TUTUP"))
     }
 
     function drawConfirm(c: Image) {

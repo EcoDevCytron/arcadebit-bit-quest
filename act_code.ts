@@ -264,6 +264,9 @@ class CodeAct extends Activity {
         this.dirty = true
     }
 
+    /** trying out "WHEN A/B pressed": the micro:bit's own button fires the event */
+    mbitButtons(): boolean { return this.state == 2 && this.type() == act.T_EVENT && this.pz[1] <= 1 }
+
     button(b: number) {
         if (this.feedbackOn() && this.feedback == 2) return
         if (this.state == 2) {
@@ -343,7 +346,7 @@ class CodeAct extends Activity {
         }
         if (this.state == 2) {
             const e = this.pz[1]
-            let s = e == 0 ? txt.T("Now press A!", "Sekarang tekan A!") : (e == 1 ? txt.T("Now press B!", "Sekarang tekan B!") : txt.T("Now shake it!", "Sekarang goncang!"))
+            let s = e == 0 ? txt.T("Press A on the micro:bit!", "Tekan A pada micro:bit!") : (e == 1 ? txt.T("Press B on the micro:bit!", "Tekan B pada micro:bit!") : txt.T("Now shake it!", "Sekarang goncang!"))
             if (e == 2 && !motion.real) s = txt.T("Shake it! (DOWN = shake)", "Goncang! (BAWAH = goncang)")
             ui.center(c, s, 96, art.GREEN)
         } else if (this.state == 3) {

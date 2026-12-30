@@ -17,6 +17,8 @@ namespace act {
     export const BTN_B_UP = 9
 
     export const FEEDBACK_MS = 700
+    /** where the "use the micro:bit buttons" reminder goes (above the hidden help line) */
+    export const HINT_Y = 106
     /** simulator tests only (tests/sim-hooks.ts): predictable prompts and quiz order */
     export let testMode = false
 
@@ -117,6 +119,10 @@ class Activity {
     button(b: number) { }
     progress(): string { return "" }
     controls(): string { return "" }
+    /** true while A and B must come from the micro:bit itself (the console's A/B are ignored) */
+    mbitButtons(): boolean { return false }
+    /** a reminder line near the bottom, e.g. "Use A/B on the micro:bit" */
+    mbitHint(): string { return "" }
 
     // ----- shared -----
     finish(stars: number) {
@@ -173,8 +179,10 @@ class Activity {
     /** background, header and the controls line */
     drawFrame(c: Image) {
         c.fill(art.BG)
-        ui.header(c, levels.name(this.level), this.progress())
+        ui.header(c, levels.name(this.level), this.progress(), this.level)
         ui.help(c, this.controls())
+        const h = this.mbitHint()
+        if (h.length > 0) ui.center(c, h, act.HINT_Y, art.SKY)
     }
 
     /** the "Great!" / "Oops!" banner */

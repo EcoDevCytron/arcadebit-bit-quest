@@ -15,8 +15,10 @@ Worlds 2-7 have not been played on a real ARCADE:BIT yet (see Tests).
 | ![](docs/screenshots/05_worlds.png) | ![](docs/screenshots/06_levels.png) | ![](docs/screenshots/07_lesson1.png) | ![](docs/screenshots/10_press_A.png) |
 | **Feedback** | **Quiz** | **Quiz answered** | **Stars** |
 | ![](docs/screenshots/11_good.png) | ![](docs/screenshots/13_quiz.png) | ![](docs/screenshots/15_quiz_right.png) | ![](docs/screenshots/16_result.png) |
-| **Reaction game** | **Pause (MENU)** | **Worlds in BM** | **Hold game in BM** |
+| **Reaction game** | **Pause (MENU) and chapter** | **Worlds in BM** | **Hold game in BM** |
 | ![](docs/screenshots/19_react_now.png) | ![](docs/screenshots/21_pause.png) | ![](docs/screenshots/27_worlds_bm.png) | ![](docs/screenshots/31_hold_oops_bm.png) |
+| **MENU: settings (worlds screen)** | **MENU in a level, in BM** | | |
+| ![](docs/screenshots/23_settings_worlds.png) | ![](docs/screenshots/32_pause_settings_bm.png) | | |
 
 ## Files
 
@@ -26,11 +28,12 @@ Worlds 2-7 have not been played on a real ARCADE:BIT yet (see Tests).
 | `app.ts` | Screens and flow: home, players, worlds, levels, lesson, quiz, results, pause, teacher mode |
 | `levels.ts` | The 7 worlds and 32 levels: names, activity settings, lessons and quizzes (EN + BM) |
 | `act.ts`, `act_*.ts` | The hands-on activities: `act_buttons` (World 1), `act_leds` (2), `act_sound` (3), `act_tilt` (4, and the shared sensor set-up), `act_compass` (5), `act_radio` (6), `act_code` (7) |
+| `mbit.ts` | The micro:bit's own A and B buttons (P5 / P11), read for the button lessons |
 | `motion.ts` | Tilt and compass: the set-up steps, tilt, shake, heading, field strength; arrow buttons stand in for the sensors in the simulator |
 | `save.ts` | 3 player slots, stars packed 2 bits per level, teacher unlock |
 | `txt.ts` | Language switch `T(english, malay)` and word wrap |
 | `ui.ts` | Drawing helpers, tiny 3x5 font, lesson pictures |
-| `art.ts`, `logo.ts`, `sfx.ts`, `leds.ts` | Colours and sprites, the Cytron Education logo, sounds, the 5x5 LEDs |
+| `art.ts`, `logo.ts`, `sfx.ts`, `leds.ts` | Colours and sprites, the Cytron Education logo, sounds (and the saved volume and brightness), the 5x5 LEDs |
 | `assets/cytron-education-logo.png` | Logo source; `tools/make_logo.py` turns it into `logo.ts` |
 | `tests/` | Node logic tests, simulator steps (`sim-steps.json` World 1, `sim-tour.json` from `sim-tour.js`: worlds 2-7) and test hooks |
 | `tools/` | Logo and font generators, local simulator test, screenshot crop and contact sheets |
@@ -38,14 +41,27 @@ Worlds 2-7 have not been played on a real ARCADE:BIT yet (see Tests).
 ## Playing
 
 * **Home:** Play, or switch the language (English / Bahasa Malaysia).
-* **Players:** 3 save slots. A new player picks a robot colour. MENU deletes a player (with a confirmation).
+* **Players:** 3 save slots. A new player picks a robot colour. MENU, then "Delete Player" deletes one (with a confirmation).
 * **Worlds and levels:** finishing a level (1-3 stars) opens the next one.
 * **Each level:** a short lesson with Bitty, the activity, then a quiz.
   * Stars come from mistakes in the activity.
   * A wrong first quiz answer costs one star; you can then try again.
   * The best result is kept.
-* **MENU in a level:** pause, start again, or go back to the map.
-* **Teacher mode:** press MENU on the worlds screen to open every level for that player, e.g. for a class demo.
+* **The white MENU button** opens a small panel on every screen, and the game waits while it is open:
+  * **Volume** (0-10) and **Brightness** (1-10): LEFT/RIGHT (or A) to change. They are saved, so they stay after the
+    console is switched off (same settings as MakeCode's own menu, which BIT:QUEST replaces).
+  * In a level it is the pause panel: **Continue**, Volume, Brightness, **Start again**, **Back to map**. It also
+    shows which world (chapter) you are in.
+  * On the players screen it has **Delete Player**; on the worlds screen **Teacher mode**: open every level for that
+    player, e.g. for a class demo.
+  * B or MENU closes it.
+* **Chapter:** during a level the top bar starts with the world's coloured number badge (the same badge as on the
+  worlds screen), then the level name, so players always see which world they are in.
+* **micro:bit buttons:** the button lessons (all of World 1, Button Town, and trying out a "WHEN A / B pressed" program in
+  Code Lab) use the **A and B buttons on the micro:bit itself**, not the big console buttons. The screen says so
+  ("Use A/B on the micro:bit"), and pressing the console's A/B there only shows that reminder. The D-pad and MENU still
+  work (e.g. DOWN takes 1 away in Count with A; MENU pauses). In the simulator there is no micro:bit, so the console
+  A/B (Space / X) stand in.
 
 | World | Teaches | Levels |
 |---|---|---|
@@ -86,6 +102,10 @@ Tuned for ages 8-10, one notch easier than milestone 1: fewer rounds per level, 
 
 * MakeCode Arcade TypeScript with the template's `hw/arcadebit` package, unchanged and checksum-checked.
 * Drawing uses one persistent 160x128 canvas, redrawn only when something changes.
+* micro:bit A and B: V2 button A is edge pin P5 (nRF P0.14), B is P11 (nRF P0.23), active low. `hw/arcadebit`'s
+  config does not name these pins and does not use them (console buttons come from the smart display as key events), so
+  `mbit.ts` adds them with `namespace userconfig { PIN_P5, PIN_P11 }` and reads them with `pins.pinByCfg`, polled
+  every 10 ms with a 2-reading debounce. (MakeCode Arcade has no `input.buttonIsPressed`; that is micro:bit MakeCode.)
 * The bottom 8 px hold the controls help line; it only shows on the ARCADE:BIT, not in the simulator.
 * Every sentence is `txt.T("English", "Bahasa Malaysia")`, so both languages stay side by side.
 * Build: `npm run build` (needs `node_modules` linked to `~/arcadebit-toolchain`, see the skill's `toolchain.md`).
@@ -97,20 +117,22 @@ Tuned for ages 8-10, one notch easier than milestone 1: fewer rounds per level, 
 | Test | How | Result |
 |---|---|---|
 | Word wrap, save packing (3,000 random cases), unlock rules, saved stars | `node tests/logic.test.js . node_modules/pxt-core/built/web/typescript.js` | Pass |
-| Every name, lesson page, quiz and help line fits on screen, in English **and** BM | same | Pass |
-| All 32 activities: perfect play gives 3 stars, random buttons and sensor values never crash or draw off-screen, still finishable | same, both languages | Pass (1061 checks) |
+| Every name, lesson page, quiz and help line fits on screen, in English **and** BM; header with the world badge, the chapter label in the MENU panel and the micro:bit reminders fit too | same | Pass |
+| Which levels use the micro:bit's A/B (all of World 1, Code Lab only while trying WHEN A/B) | same | Pass |
+| All 32 activities: perfect play gives 3 stars, random buttons and sensor values never crash or draw off-screen, still finishable | same, both languages | Pass (1120 checks) |
 | Tilt and compass maths with a pretend sensor mounted at 40 random angles (half mirrored), with magnet offsets | same | Pass: tilt directions right, heading within 10 degrees flat or tilted 10 degrees |
-| World 1 flow in the simulator | `sh tools/simtest.sh` (World 1 steps) | Pass (milestone 1) |
+| World 1 flow in the simulator, incl. the MENU panel (pause, volume, teacher mode) | `sh tools/simtest.sh` (World 1 steps) | Pass, 34 screenshots, no errors |
 | Worlds 2-7 in the simulator: every lesson, activity and a few moves, 93 screenshots checked by eye | `node tests/sim-tour.js`, then the skill's `simrun.js` with `tests/sim-tour.json` | Pass, no errors |
-| Hardware build | `npm run build` (cloud C++ cache) | Pass, about 36 KB flash free |
+| Hardware build | `npm run build` (cloud C++ cache) | Pass: 440,416 of 471,040 bytes, about 30 KB flash free |
+| micro:bit A/B, volume, brightness on a real ARCADE:BIT | | **Not tested yet** |
 | Played on a real ARCADE:BIT (LEDs, sound, buttons, tilt, compass, radio) | | **Not tested yet** |
 | Bahasa Malaysia wording checked by a native speaker | | **Not yet** |
 
 ## Trademarks
 
 micro:bit is a trademark of the Micro:bit Educational Foundation. BIT:QUEST is an independent Cytron product and
-is not made, endorsed or sponsored by the Micro:bit Educational Foundation. The game names the micro:bit only once,
-to say what the ARCADE:BIT runs on. All artwork is our own: the board picture is a generic board, and the LED
+is not made, endorsed or sponsored by the Micro:bit Educational Foundation. The game names the micro:bit only in plain
+words: to say what the ARCADE:BIT runs on, and which A and B buttons to press. All artwork is our own: the board picture is a generic board, and the LED
 icons and the 5x5 letter font were drawn for BIT:QUEST, not copied from any built-in icon set.
 
 © 2026 Cytron Technologies Sdn Bhd. All rights reserved.

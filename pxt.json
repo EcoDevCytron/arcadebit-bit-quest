@@ -17,6 +17,7 @@
         "levels.ts",
         "ui.ts",
         "act.ts",
+        "mbit.ts",
         "act_buttons.ts",
         "motion.ts",
         "act_leds.ts",
