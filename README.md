@@ -14,7 +14,7 @@ Worlds 2-7 have not been played on a real ARCADE:BIT yet (see Tests).
 | **Worlds** | **Levels** | **Lesson** | **Activity** |
 | ![](docs/screenshots/05_worlds.png) | ![](docs/screenshots/06_levels.png) | ![](docs/screenshots/07_lesson1.png) | ![](docs/screenshots/10_press_A.png) |
 | **Feedback** | **Quiz** | **Quiz answered** | **Stars** |
-| ![](docs/screenshots/11_good.png) | ![](docs/screenshots/13_quiz.png) | ![](docs/screenshots/15_quiz_right.png) | ![](docs/screenshots/16_result.png) |
+| ![](docs/screenshots/12_oops.png) | ![](docs/screenshots/13_quiz.png) | ![](docs/screenshots/15_quiz_right.png) | ![](docs/screenshots/16_result.png) |
 | **Reaction game** | **Pause (MENU) and chapter** | **Worlds in BM** | **Hold game in BM** |
 | ![](docs/screenshots/19_react_now.png) | ![](docs/screenshots/21_pause.png) | ![](docs/screenshots/27_worlds_bm.png) | ![](docs/screenshots/31_hold_oops_bm.png) |
 | **MENU: settings (worlds screen)** | **MENU in a level, in BM** | | |
@@ -101,12 +101,14 @@ Tuned for ages 8-10, one notch easier than milestone 1: fewer rounds per level, 
 ## How it is built
 
 * MakeCode Arcade TypeScript with the template's `hw/arcadebit` package, unchanged and checksum-checked.
-* Drawing uses one persistent 160x128 canvas, redrawn only when something changes.
+* Drawing uses one persistent 160x128 canvas, redrawn only when something changes. The ARCADE:BIT screen shows only
+  rows 0-119 (160x120, measured on the hardware, the same as the simulator), so nothing is drawn in rows 120-127.
 * micro:bit A and B: V2 button A is edge pin P5 (nRF P0.14), B is P11 (nRF P0.23), active low. `hw/arcadebit`'s
   config does not name these pins and does not use them (console buttons come from the smart display as key events), so
   `mbit.ts` adds them with `namespace userconfig { PIN_P5, PIN_P11 }` and reads them with `pins.pinByCfg`, polled
   every 10 ms with a 2-reading debounce. (MakeCode Arcade has no `input.buttonIsPressed`; that is micro:bit MakeCode.)
-* The bottom 8 px hold the controls help line; it only shows on the ARCADE:BIT, not in the simulator.
+* The last 8 visible rows (y 112-119) hold the controls help line ("A: OK  B: BACK" style), on every screen, on the
+  console and in the simulator. Every screen keeps its own content above y 112.
 * Every sentence is `txt.T("English", "Bahasa Malaysia")`, so both languages stay side by side.
 * Build: `npm run build` (needs `node_modules` linked to `~/arcadebit-toolchain`, see the skill's `toolchain.md`).
   GitHub Actions builds and tests every push too.
@@ -118,8 +120,9 @@ Tuned for ages 8-10, one notch easier than milestone 1: fewer rounds per level, 
 |---|---|---|
 | Word wrap, save packing (3,000 random cases), unlock rules, saved stars | `node tests/logic.test.js . node_modules/pxt-core/built/web/typescript.js` | Pass |
 | Every name, lesson page, quiz and help line fits on screen, in English **and** BM; header with the world badge, the chapter label in the MENU panel and the micro:bit reminders fit too | same | Pass |
+| Nothing is drawn in rows 120-127 (the ARCADE:BIT shows 160x120) and nothing is hidden under the help line (rows 112-119): every app screen (home, players, robot, worlds, levels, every lesson page of all 32 levels, activity, MENU panels, quiz, result, confirm, toasts) and every activity frame, in English and BM | same | Pass |
 | Which levels use the micro:bit's A/B (all of World 1, Code Lab only while trying WHEN A/B) | same | Pass |
-| All 32 activities: perfect play gives 3 stars, random buttons and sensor values never crash or draw off-screen, still finishable | same, both languages | Pass (1120 checks) |
+| All 32 activities: perfect play gives 3 stars, random buttons and sensor values never crash or draw off-screen, still finishable | same, both languages | Pass (1189 checks in all) |
 | Tilt and compass maths with a pretend sensor mounted at 40 random angles (half mirrored), with magnet offsets | same | Pass: tilt directions right, heading within 10 degrees flat or tilted 10 degrees |
 | World 1 flow in the simulator, incl. the MENU panel (pause, volume, teacher mode) | `sh tools/simtest.sh` (World 1 steps) | Pass, 34 screenshots, no errors |
 | Worlds 2-7 in the simulator: every lesson, activity and a few moves, 93 screenshots checked by eye | `node tests/sim-tour.js`, then the skill's `simrun.js` with `tests/sim-tour.json` | Pass, no errors |

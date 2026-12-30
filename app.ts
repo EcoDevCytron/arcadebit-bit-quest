@@ -7,7 +7,8 @@
 //  Delete player on the players screen, Teacher mode on the worlds screen.
 //  The game is paused while it is open.
 //  Drawing: one persistent 160x128 canvas, redrawn only when
-//  `dirty` (or the activity's dirty flag) is set.
+//  `dirty` (or the activity's dirty flag) is set. The ARCADE:BIT shows
+//  only rows 0-119: the help line is y 112-119, every screen stays above it.
 // ============================================================
 
 namespace app {
@@ -435,8 +436,9 @@ namespace app {
                 drawPanel(c)
             } else drawScreen(c, mode)
             if (toastText.length > 0) {
-                ui.panel(c, 6, 98, 148, 20, art.ORANGE)
-                ui.paraCenter(c, toastText, toastText.length > 24 ? 99 : 104, 24, art.WHITE, 9)
+                // just above the help line
+                ui.panel(c, 6, 92, 148, 20, art.ORANGE)
+                ui.paraCenter(c, toastText, toastText.length > 24 ? 93 : 98, 24, art.WHITE, 9)
             }
         }
         t.drawImage(canvas, 0, 0)
@@ -465,16 +467,16 @@ namespace app {
 
     function drawHome(c: Image) {
         c.fill(art.BG)
-        ui.panel(c, 4, 3, 152, 44, art.WHITE)
-        c.drawTransparentImage(logo.IMG, 10, 5)
-        c.print("BIT", 26, 51, art.ORANGE, ui.BIG)
-        c.print(":QUEST", 62, 51, art.WHITE, ui.BIG)
-        ui.center(c, txt.T("Learn how computers work!", "Jom belajar komputer!"), 69, art.SKY)
-        menuItem(c, txt.T("Play", "Main"), 82, sel == 0)
-        menuItem(c, txt.T("Language: English", "Bahasa Malaysia"), 95, sel == 1)
-        ui.tinyCenter(c, "\u00A9 2026 Cytron Technologies Sdn Bhd.", 107, art.LIGHT)
-        ui.tinyCenter(c, "All rights reserved.", 114, art.LIGHT)
-        ui.tiny(c, "V" + VERSION, 141, 114, art.GREY)
+        ui.panel(c, 4, 2, 152, 44, art.WHITE)
+        c.drawTransparentImage(logo.IMG, 10, 4)
+        c.print("BIT", 26, 48, art.ORANGE, ui.BIG)
+        c.print(":QUEST", 62, 48, art.WHITE, ui.BIG)
+        ui.center(c, txt.T("Learn how computers work!", "Jom belajar komputer!"), 64, art.SKY)
+        menuItem(c, txt.T("Play", "Main"), 76, sel == 0)
+        menuItem(c, txt.T("Language: English", "Bahasa Malaysia"), 88, sel == 1)
+        ui.tinyCenter(c, "\u00A9 2026 Cytron Technologies Sdn Bhd.", 100, art.LIGHT)
+        ui.tinyCenter(c, "All rights reserved.", 106, art.LIGHT)
+        ui.tiny(c, "V" + VERSION, 141, 106, art.GREY)
         ui.help(c, txt.T("UP/DOWN: CHOOSE   A: OK", "ATAS/BAWAH: PILIH   A: OK"))
     }
 
@@ -482,7 +484,7 @@ namespace app {
         c.fill(art.BG)
         ui.header(c, txt.T("Who is playing?", "Siapa yang main?"), "")
         for (let s = 0; s < save.NSLOTS; s++) {
-            const y = 16 + s * 34
+            const y = 15 + s * 32
             const on = s == sel
             ui.panel(c, 6, y, 148, 30, on ? art.BLUE : art.PANEL)
             if (save.used(s)) {
@@ -504,12 +506,12 @@ namespace app {
         ui.header(c, txt.T("Pick your robot", "Pilih robot kamu"), "")
         for (let i = 0; i < art.AVATARS.length; i++) {
             const x = 22 + (i % 3) * 42
-            const y = 20 + Math.idiv(i, 3) * 42
+            const y = 18 + Math.idiv(i, 3) * 42
             if (i == sel) ui.panel(c, x - 2, y - 2, 38, 38, art.YELLOW)
             ui.panel(c, x, y, 34, 34, art.PANEL)
             c.drawTransparentImage(art.bitty(art.AVATARS[i]).doubled(), x + 1, y + 1)
         }
-        ui.center(c, txt.T("This is you!", "Ini kamu!"), 106, art.LIGHT)
+        ui.center(c, txt.T("This is you!", "Ini kamu!"), 101, art.LIGHT)
         ui.help(c, txt.T("ARROWS: CHOOSE  A: OK  B: BACK", "ANAK PANAH: PILIH  A: OK  B: KEMBALI"))
     }
 
@@ -518,7 +520,7 @@ namespace app {
         ui.header(c, txt.T("Player ", "Pemain ") + (save.slot + 1), save.total(save.stars) + "/" + (levels.N * 3))
         c.drawTransparentImage(art.STAR, 157 - (save.total(save.stars) + "/" + (levels.N * 3)).length * 6 - 9, 2)
         for (let w = 0; w < levels.NWORLDS; w++) {
-            const y = 14 + w * 15
+            const y = 13 + w * 14
             const on = w == world
             const open = worldOpen(w)
             if (on) ui.panel(c, 2, y, 156, 14, art.BLUE)
@@ -571,13 +573,13 @@ namespace app {
             s = s.substr(3)
         }
         if (pic > 0) {
-            ui.picture(c, pic, 15)
-            ui.panel(c, 3, 69, 154, 50, art.PANEL)
-            ui.para(c, s, 7, 72, ui.CHARS, art.WHITE, 9)
+            ui.picture(c, pic, 13)
+            ui.panel(c, 3, 64, 154, 47, art.PANEL)
+            ui.para(c, s, 7, 67, ui.CHARS, art.WHITE, 9)
         } else {
-            ui.panel(c, 3, 15, 154, 104, art.PANEL)
-            ui.para(c, s, 7, 19, ui.CHARS, art.WHITE, 10)
-            c.drawTransparentImage(art.bitty(art.AVATARS[save.colour(save.slot)]), 138, 100)
+            ui.panel(c, 3, 14, 154, 97, art.PANEL)
+            ui.para(c, s, 7, 18, ui.CHARS, art.WHITE, 9)
+            c.drawTransparentImage(art.bitty(art.AVATARS[save.colour(save.slot)]), 138, 93)
         }
         const last = page == pages.length - 1
         ui.help(c, last ? txt.T("A: START!  B: BACK", "A: MULA!  B: KEMBALI") : txt.T("A: NEXT  B: BACK", "A: SETERUSNYA  B: KEMBALI"))
@@ -591,14 +593,14 @@ namespace app {
         } else ui.header(c, txt.T("Quiz", "Kuiz"), "?", level)
         ui.para(c, quizQ[0], 5, 16, 25, art.WHITE, 10)
         for (let i = 0; i < 3; i++) {
-            const y = 58 + i * 20
+            const y = 56 + i * 18
             const right = quizOrder[i] == 0
             let fill = art.PANEL
             if (quizTried[i]) fill = right ? art.GREEN : art.RED
             else if (i == quizSel && !quizDone) fill = art.BLUE
-            ui.panel(c, 6, y, 148, 17, fill)
-            if (i == quizSel && !quizDone) ui.print(c, ">", 10, y + 5, art.YELLOW)
-            ui.print(c, quizQ[1 + quizOrder[i]], 20, y + 5, quizTried[i] && !right ? art.LIGHT : art.WHITE)
+            ui.panel(c, 6, y, 148, 16, fill)
+            if (i == quizSel && !quizDone) ui.print(c, ">", 10, y + 4, art.YELLOW)
+            ui.print(c, quizQ[1 + quizOrder[i]], 20, y + 4, quizTried[i] && !right ? art.LIGHT : art.WHITE)
         }
         ui.help(c, quizDone ? txt.T("A: CONTINUE", "A: TERUSKAN") : txt.T("UP/DOWN: CHOOSE  A: ANSWER", "ATAS/BAWAH: PILIH  A: JAWAB"))
     }
@@ -606,16 +608,16 @@ namespace app {
     function drawResult(c: Image) {
         c.fill(art.BG)
         ui.header(c, levels.name(level), "", level)
-        ui.centerBig(c, txt.T("WELL DONE!", "SYABAS!"), 18, art.YELLOW)
-        ui.bigStars(c, 40, resultStars)
-        if (resultBest) ui.center(c, txt.T("New best!", "Rekod baru!"), 74, art.GREEN)
+        ui.centerBig(c, txt.T("WELL DONE!", "SYABAS!"), 16, art.YELLOW)
+        ui.bigStars(c, 34, resultStars)
+        if (resultBest) ui.center(c, txt.T("New best!", "Rekod baru!"), 65, art.GREEN)
         const next = level + 1
         let msg = ""
         if (next >= levels.N) msg = txt.T("You finished BIT:QUEST!", "Kamu tamatkan BIT:QUEST!")
         else if (levels.worldOf(next) != levels.worldOf(level))
             msg = txt.T("New world: ", "Dunia baru: ") + levels.worldName(levels.worldOf(next)) + "!"
-        if (msg.length > 0) ui.paraCenter(c, msg, 86, 25, art.SKY, 10)
-        c.drawTransparentImage(art.bitty(art.AVATARS[save.colour(save.slot)]), 72, 100)
+        if (msg.length > 0) ui.paraCenter(c, msg, 76, 25, art.SKY, 10)
+        c.drawTransparentImage(art.bitty(art.AVATARS[save.colour(save.slot)]), 72, 95)
         ui.help(c, txt.T("A: NEXT  B: LEVELS", "A: SETERUSNYA  B: TAHAP"))
     }
 
@@ -630,7 +632,7 @@ namespace app {
         return txt.T("Close", "Tutup")
     }
 
-    /** the MENU panel, drawn over the screen it was opened from (everything fits above y = 120) */
+    /** the MENU panel, drawn over the screen it was opened from (everything fits above the help line, y < 112) */
     function drawPanel(c: Image) {
         const inLevel = panelBack == M_LESSON || panelBack == M_ACT || panelBack == M_QUIZ || panelBack == M_RESULT
         const n = panelItems.length
@@ -638,7 +640,7 @@ namespace app {
         const w = 148
         const top = (inLevel ? 26 : 16)
         const h = top + n * 13 + 12
-        const y = Math.max(2, 60 - (h >> 1))
+        const y = Math.max(2, 59 - (h >> 1))
         ui.panel(c, x, y, w, h, art.PANEL)
         ui.frame(c, x, y, w, h, art.WHITE)
         ui.center(c, panelBack == M_ACT ? txt.T("Paused", "Rehat") : txt.T("Settings", "Tetapan"), y + 4, art.YELLOW)

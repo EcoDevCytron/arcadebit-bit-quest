@@ -2,14 +2,17 @@
 //  Drawing helpers shared by every screen: text, panels, stars,
 //  the header and help line, a tiny 3x5 font (copyright line)
 //  and the lesson pictures.
-//  Screen: 160x128 on the ARCADE:BIT, the simulator shows 160x120,
-//  so only the help line lives below y = 120.
+//  Screen: the ARCADE:BIT shows 160x120 (rows 120-127 of the 160x128
+//  canvas are never seen), the same as the simulator. The help line is
+//  the last 8 visible rows (y 112-119); everything else stays above it.
 // ============================================================
 
 namespace ui {
     export const F = image.font8              // 6 px wide, 8 px tall
     export const BIG = image.scaledFont(image.font8, 2)
     export const CHARS = 25                   // characters per text line inside a panel
+    /** the controls help line: rows HELP_Y..119, the last rows the screen shows. Screens draw above it. */
+    export const HELP_Y = 112
 
     export const PIC_BOARD = 1      // the computer's LEDs and buttons
     export const PIC_BUTTONS = 2    // ... with its buttons blinking
@@ -95,10 +98,10 @@ namespace ui {
         return txt.T("World ", "Dunia ") + (w + 1) + ": " + levels.worldName(w)
     }
 
-    /** controls reminder on the bottom line (only visible on the ARCADE:BIT screen) */
+    /** controls reminder on the bottom line (y 112-119) */
     export function help(c: Image, s: string) {
-        c.fillRect(0, 120, 160, 8, art.BLACK)
-        tinyCenter(c, s, 121, art.LIGHT)
+        c.fillRect(0, HELP_Y, 160, 120 - HELP_Y, art.BLACK)
+        tinyCenter(c, s, HELP_Y + 2, art.LIGHT)
     }
 
     export function stars(c: Image, x: number, y: number, n: number) {
@@ -221,7 +224,7 @@ namespace ui {
         c.fillCircle(x + 35, y + 15, 2, art.BLACK)
     }
 
-    // ---------- lesson pictures (drawn in the 52 px under the header) ----------
+    // ---------- lesson pictures (drawn in the 50 rows under the header, y 13-62) ----------
     /**
      * the computer's LEDs and buttons, 72x52: a 5x5 LED panel with button A on its
      * left and button B on its right. Only these parts, never the whole board.
@@ -260,7 +263,7 @@ namespace ui {
             tiny(c, "" + i, x0 - 7, y0 + 1 + i * 8, art.SKY)
         }
         c.print("x", x0 + 42, y + 2, art.YELLOW, F)
-        c.print("y", x0 - 8, y0 + 40, art.SKY, F)
+        c.print("y", x0 - 16, y0 + 16, art.SKY, F)
         c.print("x=3", 108, y + 18, art.YELLOW, F)
         c.print("y=1", 108, y + 30, art.SKY, F)
     }
@@ -289,13 +292,13 @@ namespace ui {
         c.fillCircle(58, y + 15, 6, art.ORANGE)
         arrow(c, 100, y + 18, 1, 10, art.YELLOW)
         const s = txt.T("down hill!", "menuruni bukit!")
-        c.print(s, 132 - s.length * 6, y + 44, art.LIGHT, F)
-        consoleIcon(c, 8, y + 26, art.BLUE)
+        c.print(s, 156 - s.length * 6, y + 43, art.LIGHT, F)
+        consoleIcon(c, 8, y + 23, art.BLUE)
     }
 
     function picCompass(c: Image, y: number) {
         const cx = 80
-        const cy = y + 26
+        const cy = y + 25
         c.fillCircle(cx, cy, 24, art.PANEL)
         c.drawCircle(cx, cy, 24, art.LIGHT)
         c.print(txt.T("N", "U"), cx - 2, cy - 21, art.RED, F)

@@ -17,8 +17,8 @@ namespace act {
     export const BTN_B_UP = 9
 
     export const FEEDBACK_MS = 700
-    /** where the "use the micro:bit buttons" reminder goes (above the hidden help line) */
-    export const HINT_Y = 106
+    /** where the "use the micro:bit buttons" reminder goes (just above the help line) */
+    export const HINT_Y = 104
     /** simulator tests only (tests/sim-hooks.ts): predictable prompts and quiz order */
     export let testMode = false
 
@@ -189,7 +189,7 @@ class Activity {
     drawFeedback(c: Image) {
         if (!this.feedbackOn()) return
         const col = this.feedback == 1 ? art.GREEN : art.RED
-        ui.panel(c, 8, 92, 144, 24, col)
-        ui.paraCenter(c, this.feedbackText, this.feedbackText.length > 24 ? 93 : 100, 24, art.WHITE, 9)
+        ui.panel(c, 8, 88, 144, 24, col)
+        ui.paraCenter(c, this.feedbackText, this.feedbackText.length > 24 ? 89 : 96, 24, art.WHITE, 9)
     }
 }

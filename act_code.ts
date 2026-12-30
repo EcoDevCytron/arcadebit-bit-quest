@@ -295,7 +295,7 @@ class CodeAct extends Activity {
         this.drawFrame(c)
         if (this.type() == act.T_PATH) this.drawPath(c)
         else this.drawRule(c)
-        if (this.hint.length > 0) ui.center(c, this.hint, 106, art.ORANGE)
+        if (this.hint.length > 0) ui.center(c, this.hint, act.HINT_Y, art.ORANGE)
         this.drawFeedback(c)
     }
 
@@ -350,8 +350,8 @@ class CodeAct extends Activity {
             if (e == 2 && !motion.real) s = txt.T("Shake it! (DOWN = shake)", "Goncang! (BAWAH = goncang)")
             ui.center(c, s, 96, art.GREEN)
         } else if (this.state == 3) {
-            ui.panel(c, 64, 90, 32, 26, art.BLACK)
-            ui.ledGrid(c, 67, 92, this.shown, 3, 5, art.RED, art.PANEL)
+            ui.panel(c, 68, 88, 25, 23, art.BLACK)
+            ui.ledGrid(c, 71, 90, this.shown, 3, 4, art.RED, art.PANEL)
         }
     }
 }

@@ -402,7 +402,7 @@ class SignalAct extends Activity {
 
     draw(c: Image) {
         this.drawFrame(c)
-        c.fillRect(0, 12, 160, 108, art.DBLUE)
+        c.fillRect(0, 12, 160, 100, art.DBLUE)
         const x0 = 4
         const y0 = 18
         for (let y = 0; y < 5; y++)
