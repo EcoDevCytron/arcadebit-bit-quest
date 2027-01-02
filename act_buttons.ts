@@ -49,6 +49,8 @@ class PressAct extends Activity {
     }
 
     progress(): string { return (this.done_ + 1) + "/" + this.p1 }
+    mbitButtons(): boolean { return true }
+    mbitHint(): string { return txt.T("Use A/B on the micro:bit", "Guna A/B pada micro:bit") }
 
     controls(): string {
         return this.p2 == 1 ? txt.T("PRESS A, B OR A+B", "TEKAN A, B ATAU A+B") : txt.T("PRESS A OR B", "TEKAN A ATAU B")
@@ -66,7 +68,7 @@ class PressAct extends Activity {
             this.resolve(3)
             return
         }
-        const other = b == act.BTN_A ? controller.B.isPressed() : controller.A.isPressed()
+        const other = mbit.isPressed(b == act.BTN_A ? act.BTN_B : act.BTN_A)
         if (other) {
             this.resolve(3)
             return
@@ -100,7 +102,7 @@ class PressAct extends Activity {
 
     draw(c: Image) {
         this.drawFrame(c)
-        ui.center(c, txt.T("Press this:", "Tekan ini:"), 20, art.LIGHT)
+        ui.center(c, txt.T("On the micro:bit, press:", "Pada micro:bit, tekan:"), 20, art.LIGHT)
         if (this.prompt == 1) ui.bigButton(c, 80, 54, "A", art.ORANGE)
         else if (this.prompt == 2) ui.bigButton(c, 80, 54, "B", art.BLUE)
         else {
@@ -145,6 +147,8 @@ class ReactAct extends Activity {
 
     progress(): string { return Math.min(this.round + 1, this.p1) + "/" + this.p1 }
     controls(): string { return txt.T("A: WHEN THE LIGHTS COME ON", "A: BILA LAMPU MENYALA") }
+    mbitButtons(): boolean { return true }
+    mbitHint(): string { return txt.T("Press A on the micro:bit", "Tekan A pada micro:bit") }
 
     update(now: number, dt: number) {
         this.tickFeedback(now)
@@ -227,6 +231,8 @@ class CountAct extends Activity {
 
     progress(): string { return (this.round + 1) + "/" + this.p1 }
     controls(): string { return txt.T("A: ADD 1  DOWN: TAKE 1  B: CHECK", "A: TAMBAH 1  BAWAH: TOLAK 1  B: SEMAK") }
+    mbitButtons(): boolean { return true }
+    mbitHint(): string { return txt.T("Use A/B on the micro:bit", "Guna A/B pada micro:bit") }
 
     update(now: number, dt: number) { this.tickFeedback(now) }
 
@@ -303,6 +309,8 @@ class HoldAct extends Activity {
 
     progress(): string { return (this.round + 1) + "/" + this.p1 }
     controls(): string { return txt.T("A: TAP OR HOLD", "A: TEKAN ATAU TAHAN") }
+    mbitButtons(): boolean { return true }
+    mbitHint(): string { return txt.T("Use A on the micro:bit", "Guna A pada micro:bit") }
 
     holdMs(now: number): number { return this.down ? now - this.downAt : 0 }
 

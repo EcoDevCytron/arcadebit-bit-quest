@@ -38,7 +38,7 @@ const worlds = [
 ]
 let steps = [
     ...W(4000), ...K(A), ...W(300), ...K(A), ...W(300), ...K(A), ...W(600),      // play, new player, robot
-    ["click", 0, "menu"], ...W(300), ...K("ArrowRight"), ...K(A), ...W(300),    // teacher mode: open all
+    ["click", 0, "menu"], ...W(300), ...K("ArrowDown", 2), ...K(A), ...W(300), ...K("ArrowRight"), ...K(A), ...W(300),    // MENU, teacher mode: open all
     ...S("40_worlds_open")
 ]
 for (let w = 0; w < worlds.length; w++) {
@@ -52,7 +52,7 @@ for (let w = 0; w < worlds.length; w++) {
         }
         if (sensor) steps.push(...S(name + "_ready"), ...K(A), ...W(500))
         steps.push(...S(name + "_play"), ...moves, ...W(400), ...S(name + "_move"))
-        steps.push(["click", 0, "menu"], ...W(200), ...K("ArrowDown", 2), ...K(A), ...W(400))   // pause: back to map
+        steps.push(["click", 0, "menu"], ...W(200), ...K("ArrowDown", 4), ...K(A), ...W(400))   // pause: back to map
     })
     steps.push(...K(B), ...W(300))
 }

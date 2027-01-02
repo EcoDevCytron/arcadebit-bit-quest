@@ -241,10 +241,10 @@ class SensorAct extends Activity {
             if (this.cal == 1) s = txt.T("Now tilt it to the RIGHT (right side down) and press A.", "Sekarang condongkan ke KANAN (sisi kanan turun) dan tekan A.")
             else if (this.cal == 2) s = txt.T("Hold it still again, then tilt the TOP AWAY from you and press A.", "Pegang semula, kemudian condongkan bahagian ATAS menjauhi kamu dan tekan A.")
             ui.para(c, s, 6, 28, 25, art.WHITE, 10)
-            ui.consoleIcon(c, 60, 80, art.BLUE)
-            if (this.cal == 1) ui.arrow(c, 118, 92, 1, 9, art.YELLOW)
+            ui.consoleIcon(c, 60, 79, art.BLUE)
+            if (this.cal == 1) ui.arrow(c, 118, 90, 1, 9, art.YELLOW)
             else if (this.cal == 2) ui.arrow(c, 80, 72, 0, 7, art.YELLOW)
-            if (this.calErr) ui.center(c, txt.T("Tilt it a bit more!", "Condong lagi sikit!"), 110, art.RED)
+            if (this.calErr) ui.center(c, txt.T("Tilt it a bit more!", "Condong lagi sikit!"), 105, art.RED)
         } else if (this.phase == 1) {
             ui.para(c, motion.real ? txt.T("Lay it flat on a table. Turn it slowly all the way round.", "Letak rata di atas meja. Pusing perlahan-lahan satu pusingan.")
                 : txt.T("Hold LEFT or RIGHT to turn it all the way round.", "Tahan KIRI atau KANAN untuk pusing satu pusingan."), 6, 16, 25, art.WHITE, 10)
@@ -255,8 +255,8 @@ class SensorAct extends Activity {
             ui.consoleIcon(c, 60, 63, art.BLUE)
         } else {
             ui.para(c, this.readyText(), 6, 20, 25, art.WHITE, 10)
-            ui.consoleIcon(c, 60, 78, art.BLUE)
-            ui.center(c, txt.T("A: START", "A: MULA"), 108, art.GREEN)
+            ui.consoleIcon(c, 60, 70, art.BLUE)
+            ui.center(c, txt.T("A: START", "A: MULA"), 101, art.GREEN)
         }
         this.drawFeedback(c)
     }
@@ -498,7 +498,7 @@ class MazeAct extends SensorAct {
     drawPlay(c: Image) {
         this.drawFrame(c)
         const x0 = 3
-        const y0 = 16
+        const y0 = 14
         for (let y = 0; y < 7; y++)
             for (let x = 0; x < 11; x++) {
                 const ch = this.cell(x, y)

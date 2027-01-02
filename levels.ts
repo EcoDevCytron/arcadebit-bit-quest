@@ -144,8 +144,8 @@ namespace levels {
                     "@1 Hai! Saya Bitty. ARCADE:BIT kamu guna komputer kecil, micro:bit. Jom lihat cara ia bekerja!"),
                 txt.T("@2 It has two buttons: A and B. Buttons are INPUTS. They tell the computer what you want.",
                     "@2 Ia ada dua butang: A dan B. Butang ialah INPUT. Ia memberitahu komputer apa yang kamu mahu."),
-                txt.T("Your ARCADE:BIT has A and B buttons too!\n\nMission: press the button I show you. Watch the 25 little lights too!",
-                    "ARCADE:BIT kamu juga ada butang A dan B!\n\nMisi: tekan butang yang saya tunjuk. Lihat juga 25 lampu kecil itu!")
+                txt.T("In Button Town, use the A and B on the micro:bit, not the big console buttons.\n\nMission: press the button I show you. Watch the 25 little lights too!",
+                    "Di Pekan Butang, guna A dan B pada micro:bit, bukan butang besar konsol.\n\nMisi: tekan butang yang saya tunjuk. Lihat juga 25 lampu kecil itu!")
             ]
             case 1: return [
                 txt.T("@3 The 25 little lights are called LEDs. LEDs are OUTPUTS. The computer uses them to show you things.",
